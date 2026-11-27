@@ -9,7 +9,7 @@ import {lineChart} from './visualization/charts.js';
 import {character} from './engine/strategies.js';
 let session=new URLSearchParams(location.search).get('session')||CONFIG.defaultSession,auth=JSON.parse(sessionStorage.getItem('conflict.admin')||'null'),snapshot=null,polling=false;
 const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('conflict.projection'):null;
-const sim=mountSimulation({key:`admin:${session}`,onChange:exp=>{channel?.postMessage({session,experiment:exp});}});
+const sim=mountSimulation({key:()=>`admin:${session}`,onChange:exp=>{channel?.postMessage({session,experiment:exp});}});
 function credentials(){if(!auth||auth.expiresAt<Date.now())throw Error('دوباره وارد حساب مدرس شوید.');return {token:auth.token,sessionId:session};}
 async function privileged(action,p={}){return reliable(action,{...credentials(),...p},m=>text('status',m));}
 function setConfig(){const payoffs=Object.fromEntries(['hh','hd','dh','dd'].map(k=>[k,Number($(k).value)]));text('matrix-warning',chicken(payoffs)?'ماتریس معتبر بازی Chicken':'هشدار: ترتیب پرداخت‌های Chicken برقرار نیست؛ این آزمایش تفسیر دیگری دارد.');return {...DEFAULT_CONFIG,rounds:Number($('rounds').value),eliminations:Number($('eliminations').value),warmups:Number($('warmups').value),maxGenerations:Number($('max-generations').value),error:Number($('error').value)/100,payoffs};}
