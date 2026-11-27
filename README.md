@@ -4,6 +4,14 @@ An original Persian, RTL classroom evolutionary game based on repeated Hawk–Do
 
 Students enter a full name and a **nine-digit student number** for lightweight format validation, then a public nickname and one of seven strategies. Persian and Arabic numerals are normalized. This does not verify against a university roster or establish identity. Only nicknames and gameplay are public. The browser restriction is intentionally bypassable using incognito, cleared storage, a different browser or device.
 
+## Current access limitation
+
+Direct Neon access failed on the user's Iranian connection without a VPN: Neon Console
+showed a regional block and the game API was unreachable. Database records were still
+present in an authenticated server-side check. Capacity tests passed, but this deployment
+is **not ready for a VPN-free classroom on that network**. A replacement hosting route
+needs testing from the classroom connection. See [validation](docs/VALIDATION.md).
+
 ## Run a complete local demo
 
 Requires Node 20+; the static frontend has no runtime dependencies; the Neon backend has its own package.
