@@ -1,7 +1,9 @@
 import {test,expect} from '@playwright/test';
 test('Mobile registration, nine digits, receipt restore and two tabs',async({browser})=>{const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();await page.goto('/?demo=1');await page.getByLabel('نام و نام خانوادگی',{exact:true}).fill('دانشجوی آزمایشی');await page.getByLabel('شمارهٔ دانشجویی ۹ رقمی').fill('۴۰۱۱۲۳۴۵۶');await page.getByLabel('توی بازی چی صدات کنیم؟').fill('فندق');await page.locator('input[value="anti"]').check({force:true});await page.getByRole('button',{name:'انتخابم نهاییه!'}).click();await expect(page.locator('#waiting')).toBeVisible();await expect(page.locator('#waiting-title')).toContainText('فندق');await page.reload();await expect(page.locator('#waiting')).toBeVisible();const second=await context.newPage();await second.goto('/?demo=1');await expect(second.locator('#waiting')).toBeVisible();await expect(second.locator('#registration')).toBeHidden();await context.close();});
 test('Thirty exact rounds, full fifty-player ranking and no elimination in the first section',async({page})=>{
+ await page.setViewportSize({width:1280,height:632});
  await page.goto('/admin/?demo=1');await expect(page).toHaveURL(/\/demo\/$/);
+ await expect(page.locator('#demo-play')).toBeInViewport();await expect(page.locator('#demo-arena .agent').first()).toBeInViewport();
  await expect(page.locator('#demo-arena .agent')).toHaveCount(50);await expect(page.locator('#demo-ranking tr')).toHaveCount(50);
  await expect(page.locator('#round-number')).toHaveText('۰');await expect(page.locator('#demo-score-chart svg')).toBeVisible();
  await page.locator('#demo-next').click();await expect(page.locator('#round-number')).toHaveText('۱');

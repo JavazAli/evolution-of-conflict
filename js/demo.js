@@ -30,6 +30,7 @@ function renderArena(s,view){
  for(const cell of $('demo-arena').querySelectorAll('.agent')){
   const p=pop.find(p=>p.id===cell.dataset.agent),score=cell.querySelector('.agent-score'),next=s.phase==='replaced'?'—':String(view.stats[p.id]?.score??0),old=Number(score.textContent);
   cell.classList.toggle('vacant',s.phase==='removed'&&removed.has(p.id));cell.classList.toggle('parent-highlight',s.phase==='removed'&&parents.has(p.id));cell.classList.toggle('newborn',s.phase==='replaced'&&born.has(p.id));
+  cell.querySelector('.mascot').classList.toggle('eliminate',s.phase==='removed'&&removed.has(p.id));
   cell.classList.toggle('score-up',next!=='—'&&Number(next)>old);cell.classList.toggle('score-down',next!=='—'&&Number(next)<old);score.textContent=next;
   cell.querySelector('.agent-name').dir='ltr';
   cell.title=`${p.name} · ${character(p.strategy).name}${p.human?' · بازیکن اصلی':` · جایگزین از تبار ${p.rootName} · والد ${p.parentName}`}`;
