@@ -71,7 +71,7 @@ Public actions: `session`, `register`, `recover`, `results`, `login`. `register`
 
 Protected actions: `createSession`, `participants`, `remove`, `lock`, `reopen`, `publish`. Supply the signed short-lived `token` in the body. Tokens are stored only in sessionStorage, which is available to same-origin scripts; do not host unrelated untrusted scripts at the same origin. `/admin/` being hidden is not a security boundary. Its static code is public.
 
-`LockService.getScriptLock().tryLock(100)` protects all conflicting writes. Idempotency lookup occurs before rejecting a closed lobby. Browser uniqueness and capacity are checked inside that same lock. Registration commits one row, not competing duplicate state in different tabs. Locking the lobby creates the snapshot under the same lock. The lock is always released in a nested `finally`, with a flush before release. Busy requests fail quickly with retryable `BUSY`.
+`LockService.getScriptLock().tryLock(200)` protects all conflicting writes. Idempotency lookup occurs before rejecting a closed lobby. Browser uniqueness and capacity are checked inside that same lock. Registration commits one row, not competing duplicate state in different tabs. Locking the lobby creates the snapshot under the same lock. The lock is always released in a nested `finally`, with a flush before release. Participant cells are preformatted during owner setup rather than during each registration. Cache entries contain row hints only: returning a cached idempotent receipt requires rereading its authoritative Sheet row and checking the active/reset status. New registrations still use locked uniqueness checks; the cache is never proof of a write. Session row hints also require fresh status reads. Busy requests fail quickly with retryable `BUSY`.
 
 Sheet reads are bounded at 20,000 rows per tab. Archive old sessions before reaching that bound; this is a small-classroom backend, not an unbounded analytics database. The instructor polls the lobby every five seconds without overlap and pauses while hidden. Registered student pages do not continuously poll. Public results poll at random 18–32 second intervals while visible. Simulations run in a worker locally; no match or frame is sent to Sheets.
 
@@ -164,3 +164,7 @@ Optional invasion by eliminated students and automatic parameter-sweep experimen
 ## Deployed browser load tests
 
 Open `/admin/load-test.html` and sign in with the private instructor secret. Choose a scenario; each run creates a new `testOnly` session and never writes to the main classroom session. Reports include retries, latency, actual authoritative participant counts, replay safety and snapshot consistency. Export reports as JSON. This browser route also validates the actual Pages-to-Apps-Script CORS path.
+
+### Registration retry window
+
+Initial randomized delay is 0–5 seconds; write-lock acquisition waits at most 200 ms. Automatic registration attempts stop after a 90-second wall-clock budget, including timeout/backoff delays. The pending payload, browser ID, original idempotency key and retry start time survive refresh. Explicit manual retry starts a new 90-second window with the **same key**. A timeout never turns into a new registration request identity. Instructor polling remains non-overlapping at five-second intervals; registered students do not poll.

@@ -12,9 +12,18 @@ export async function api(action,payload={},options={}){
   const data=await res.json();if(!data.ok)throw new ApiError(data.message||data.code,data.code,data.retryable);return data.data;
  }catch(e){if(e instanceof ApiError)throw e;throw new ApiError('ارتباط برقرار نشد؛ انتخابت محفوظ است.','NETWORK',true);}finally{clearTimeout(timer);}
 }
-export async function reliable(action,payload,onStatus=()=>{},attempts=8){
- await delay(Math.random()*1400);
- for(let i=0;i<attempts;i++){try{return await api(action,payload);}catch(e){if(!e.retryable||i===attempts-1)throw e;onStatus('سرور کمی شلوغه؛ دوباره تلاش می‌کنیم.');await delay(Math.min(12000,650*2**i)*(.5+Math.random()));}}
+export async function reliable(action,payload,onStatus=()=>{},attempts=12,options={}){
+ const now=options.now||Date.now,wait=options.wait||delay,random=options.random||Math.random;
+ const startedAt=options.startedAt??now(),deadline=startedAt+(options.budgetMs??90000);
+ const exhausted=()=>new ApiError('مهلت تلاش خودکار تمام شد؛ انتخابت محفوظ است.','RETRY_EXHAUSTED',true);
+ if(now()>=deadline)throw exhausted();
+ await wait(Math.min(random()*5000,Math.max(0,deadline-now())));
+ for(let i=0;i<attempts;i++){
+  const remaining=deadline-now();if(remaining<=0)throw exhausted();
+  try{return await api(action,payload,{timeout:Math.min(16000,remaining)});}
+  catch(e){if(!e.retryable)throw e;if(i===attempts-1||now()>=deadline)throw exhausted();onStatus('سرور کمی شلوغه؛ دوباره تلاش می‌کنیم.');await wait(Math.min(Math.min(12000,650*2**i)*(.5+random()),Math.max(0,deadline-now())));}
+ }
+ throw exhausted();
 }
 const DEMO_KEY='conflict.demo.db';
 function readDemo(){return JSON.parse(localStorage.getItem(DEMO_KEY)||'null')||{sessions:{demo:{id:'demo',name:'جامعهٔ آزمایشی',status:'open',participants:[],testOnly:true}},results:{}};}

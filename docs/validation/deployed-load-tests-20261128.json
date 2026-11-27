@@ -1,0 +1,100 @@
+{
+  "endpoint": "https://script.google.com/macros/s/AKfycbxMKxEDk8Wtki6bxZwxxeHqaS-5MEAIAfEOzatpvUB_H9mo6IcFf2MxsuGQq1M3ZtHZ/exec",
+  "phase": "Baseline deployment version 1, before the lock and 90-second recovery optimization.",
+  "source": "Actual GitHub Pages browser requests to deployed Google Apps Script. Synthetic testOnly sessions. Replay failures in the baseline harness can mark an already-created participant unresolved; authoritative rows are confirmed + unexpectedRecords.",
+  "reports": [
+    {
+      "attempted": 50,
+      "busy": 135,
+      "collisionProtected": true,
+      "confirmed": 50,
+      "date": "2026-11-27T20:44:20.831Z",
+      "duplicateRecords": 0,
+      "durationMs": 117252.30000001192,
+      "failures": [],
+      "httpErrors": 0,
+      "latencyMs": {
+        "max": 61752.69999998808,
+        "median": 4627.300000011921,
+        "p95": 56680.19999998808
+      },
+      "lockError": null,
+      "lostRegistrations": 0,
+      "networkErrors": 0,
+      "passed": true,
+      "rejectedByLock": 0,
+      "retries": 135,
+      "scenario": "50-60",
+      "sessionId": "f6681d15-0677-4613-8ce8-d706d33541a8",
+      "snapshotConsistent": true,
+      "snapshotCount": null,
+      "successRate": 1,
+      "testOnly": true,
+      "unexpectedRecords": 0,
+      "unresolved": 0
+    },
+    {
+      "attempted": 100,
+      "busy": 703,
+      "collisionProtected": true,
+      "confirmed": 92,
+      "date": "2026-11-27T20:48:08.330Z",
+      "duplicateRecords": 0,
+      "durationMs": 176124.90000000596,
+      "failures": [
+        {
+          "code": "BUSY",
+          "message": "سرور کمی شلوغه؛ دوباره تلاش می‌کنیم."
+        },
+        {
+          "code": "BUSY",
+          "message": "سرور کمی شلوغه؛ دوباره تلاش می‌کنیم."
+        },
+        {
+          "code": "BUSY",
+          "message": "سرور کمی شلوغه؛ دوباره تلاش می‌کنیم."
+        },
+        {
+          "code": "BUSY",
+          "message": "سرور کمی شلوغه؛ دوباره تلاش می‌کنیم."
+        },
+        {
+          "code": "BUSY",
+          "message": "سرور کمی شلوغه؛ دوباره تلاش می‌کنیم."
+        },
+        {
+          "code": "BUSY",
+          "message": "سرور کمی شلوغه؛ دوباره تلاش می‌کنیم."
+        },
+        {
+          "code": "BUSY",
+          "message": "سرور کمی شلوغه؛ دوباره تلاش می‌کنیم."
+        },
+        {
+          "code": "BUSY",
+          "message": "سرور کمی شلوغه؛ دوباره تلاش می‌کنیم."
+        }
+      ],
+      "httpErrors": 0,
+      "latencyMs": {
+        "max": 153821.09999999404,
+        "median": 47569.5,
+        "p95": 121694.20000001788
+      },
+      "lockError": null,
+      "lostRegistrations": 0,
+      "networkErrors": 0,
+      "passed": false,
+      "rejectedByLock": 0,
+      "retries": 695,
+      "scenario": "100-30",
+      "sessionId": "851a6dcf-d097-4110-bbc0-5a2d5455e8cd",
+      "snapshotConsistent": true,
+      "snapshotCount": null,
+      "successRate": 0.92,
+      "testOnly": true,
+      "unexpectedRecords": 2,
+      "unresolved": 8
+    }
+  ]
+}
