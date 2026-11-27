@@ -42,9 +42,24 @@ also enforced in PostgreSQL, independently of these throughput measurements.
   PGlite serializes local calls; the HTTP profiles above supply concurrency evidence.
 - Function source bundled for Node 24. Neon Console reports Completed; its public
   service and actual database session endpoints respond successfully.
-- Four browser E2E journeys passed in previous CI run 46066908590: mobile registration,
+- Four browser E2E journeys passed again in migration CI run 46071194719: mobile registration,
   refresh / second tab, instructor stages, projection and continuous playback. These
-  use explicit demo mode; fresh migration CI and deployed browser checks are pending.
+  use explicit demo mode. The same run passed the 28 root tests, nine Neon SQL/API tests,
+  built the static app and deployed Pages successfully. Real browser checks are below.
+
+## Deployed browser integration
+
+The actual GitHub Pages site uses the Neon invocation URL. Protected instructor login
+and a private 50-person synthetic lobby loaded successfully with the existing password.
+A new browser registration accepted Persian nine-digit input, returned a Neon receipt,
+restored that exact receipt after refresh, and synchronized a second already-open tab.
+The private roster showed exactly one extra participant. The instructor removed that
+registration and the student reset check restored the form; the roster returned to 50.
+An anonymous participant-list request returned UNAUTHORIZED. These checks used the
+50-person test session after its recorded load test; the additional browser record was
+soft-reset so the active load-test count is again 50. The main classroom remains empty. The instructor then locked the 50-person synthetic
+lobby, published a tournament successfully, and the public live page reconstructed
+all 50 avatars and the scored leaderboard from Neon results.
 
 ## Archived Sheets failure
 
