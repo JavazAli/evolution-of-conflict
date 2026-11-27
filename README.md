@@ -13,7 +13,7 @@ npm test
 npm run serve
 ```
 
-Open `http://localhost:4173/`, `/admin/` or `/live/`. Default `js/config.js` enables **local demo mode**, which uses synthetic participants and local storage. In the instructor view, choose the 50-person demo. Demo login is deliberately local and unprotected; it does not authorize a Google backend. Production administrative operations always check server authentication. A normal local demo never writes to Google.
+Open `http://localhost:4173/?demo=1`, `/admin/?demo=1` or `/live/?demo=1`. The deployed default uses the real Google API. Append `?demo=1` to `/`, `/admin/` or `/live/` for **local demo mode**, which uses synthetic participants and local storage. In the instructor view, choose the 50-person demo. Demo login is deliberately local and unprotected; it does not authorize a Google backend. Production administrative operations always check server authentication. A normal local demo never writes to Google.
 
 ## Structure
 
@@ -144,7 +144,7 @@ See [validation status](docs/VALIDATION.md) for what has actually been run. Do n
 - `CONFIG`: run setup, confirm private spreadsheet ID and a 20+ character ADMIN_SECRET.
 - CORS: verify `/exec`, owner execution and anonymous access; use the top-level bridge if necessary. `no-cors` cannot confirm registration.
 - No current live results: publish the latest stage, select the same session URL and manually refresh. Background tabs intentionally reduce requests.
-- Local demo results are browser-local and not a cloud classroom. Disable demo only after the endpoint is ready.
+- Local demo results are browser-local and not a cloud classroom. Use `?demo=1` explicitly for browser-local experiments; ordinary classroom links use the real backend.
 - Google authorization can be blocked by institution policy. The owner must complete authorization and any security handoff; no credential scraping is used.
 
 ## Scope and limitations
@@ -160,3 +160,7 @@ Optional invasion by eliminated students and automatic parameter-sweep experimen
 - [LockService](https://developers.google.com/apps-script/reference/lock/lock-service)
 - [GitHub Pages](https://docs.github.com/en/pages)
 - [Custom Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+## Deployed browser load tests
+
+Open `/admin/load-test.html` and sign in with the private instructor secret. Choose a scenario; each run creates a new `testOnly` session and never writes to the main classroom session. Reports include retries, latency, actual authoritative participant counts, replay safety and snapshot consistency. Export reports as JSON. This browser route also validates the actual Pages-to-Apps-Script CORS path.
