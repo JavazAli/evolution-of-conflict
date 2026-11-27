@@ -2,6 +2,19 @@
 
 Date: 2026-11-28 (Asia/Tehran).
 
+## Network access limitation observed after deployment
+
+The user tested without a VPN. Neon Console displayed “Access Blocked in Your Region”
+(page heading Access Blocked), and the actual classroom frontend failed to reach its
+Neon API. A server-side authenticated check confirmed the main classroom registration
+and synthetic test records still existed. This is an observed regional access failure,
+not evidence that records were deleted. Successful load tests below demonstrate backend
+capacity only; they do not make direct Neon access suitable for a VPN-free class in Iran.
+A replacement hosting route must be tested from the classroom network before declaring
+that requirement met. The instructor UI now distinguishes unavailable data from an empty
+roster and retains an already-rendered roster on refresh errors. It does not provide an
+offline registration backend or bypass the regional restriction.
+
 Production backend: Neon Function classroom, project chicken game, branch production.
 GitHub Pages keeps the existing game and classroom session URL. Private identity stays
 in PostgreSQL; no database password or deployment key enters the frontend.
