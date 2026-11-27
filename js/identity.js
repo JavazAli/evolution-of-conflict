@@ -1,0 +1,4 @@
+export const normalizeDigits=value=>String(value).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+export function uuid(){if(crypto.randomUUID)return crypto.randomUUID();const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;return [...a].map((x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('');}
+export function browserId(){let id=localStorage.getItem('conflict.browser');if(!id){id=uuid();localStorage.setItem('conflict.browser',id);}return id;}
+export function validateIdentity(p){p.studentId=normalizeDigits(p.studentId).trim();if(!/^\d{9}$/.test(p.studentId))throw Error('شمارهٔ دانشجویی باید دقیقاً ۹ رقم باشد.');if(!p.fullName?.trim()||p.fullName.trim().split(/\s+/).length<2)throw Error('نام و نام خانوادگی را وارد کن.');if(!p.name?.trim())throw Error('یک اسم مستعار انتخاب کن.');return p;}

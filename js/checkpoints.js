@@ -1,0 +1,3 @@
+const open=()=>new Promise((resolve,reject)=>{const r=indexedDB.open('conflict.experiments',1);r.onupgradeneeded=()=>r.result.createObjectStore('experiments');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+export async function saveCheckpoint(id,value){const db=await open();await new Promise((resolve,reject)=>{const tx=db.transaction('experiments','readwrite');tx.objectStore('experiments').put(value,id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
+export async function readCheckpoint(id){const db=await open();const value=await new Promise((resolve,reject)=>{const r=db.transaction('experiments').objectStore('experiments').get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});db.close();return value;}
