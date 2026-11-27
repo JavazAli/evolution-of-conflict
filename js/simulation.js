@@ -1,7 +1,7 @@
 import {$,text,element,saveFile,csv} from './ui.js';
 import {mascot} from './mascots.js';
 import {STRATEGIES,character} from './engine/strategies.js';
-import {insights} from './engine/analytics.js';
+import {insights,ecology} from './engine/analytics.js';
 import {arena,leaderboard,podium,animateTournament} from './visualization/arena.js';
 import {charts} from './visualization/charts.js';
 import {saveCheckpoint} from './checkpoints.js';
@@ -21,16 +21,26 @@ export function mountSimulation({key,onChange=()=>{},canCompute=true}){
   $('history').max=String(experiment.history.length-1);$('history').value=String(index);text('history-label',`تورنمنت ${index+1}`);
   $('insights').replaceChildren(...insights(experiment,h).map(s=>element('p','insight',s)));
   charts(document,experiment.history,index);
-  const biggest=STRATEGIES.slice().sort((a,b)=>h.result.strategyStats[b.id].count-h.result.strategyStats[a.id].count)[0];
-  text('ecology-summary',`${biggest.name} با ${h.result.strategyStats[biggest.id].count} عضو در صدر جمعیت است. قهرمانی انسان‌ها و فراوانی راهبردها دو نتیجهٔ جدا هستند. برای تشخیص همگرایی یا نوسان، نمودار چند نسل را بررسی کن؛ یک اجرای محدود قطعیت نمی‌دهد.`);
-  if(experiment.champions&&index>=experiment.championshipAt){$('podium').hidden=false;podium($('podium'),experiment.champions,'قهرمان‌های انسانیِ این جامعه');}else if(index===0){$('podium').hidden=false;podium($('podium'),h.result.ranking.filter(a=>a.human).slice(0,3),'صدرنشین‌های تورنمنت اول · هنوز حذفی نداریم');}else $('podium').hidden=true;
+  const observed=ecology(experiment.history.slice(0,index+1));$('ecology-summary').replaceChildren(element('strong','',observed.label),...observed.details.map(v=>element('p','',v)));
+  if(experiment.champions&&index>=experiment.championshipAt){$('podium').hidden=false;podium($('podium'),experiment.champions.map(a=>({...a,survival:experiment.history[experiment.championshipAt].generation,descendants:experiment.history.slice(0,experiment.championshipAt+1).reduce((n,h)=>n+h.clones.filter(c=>c.ancestor===a.id).length,0)})),'قهرمان‌های انسانیِ این جامعه');}else if(index===0){$('podium').hidden=false;podium($('podium'),h.result.ranking.filter(a=>a.human).slice(0,3),'صدرنشین‌های تورنمنت اول · هنوز حذفی نداریم');}else $('podium').hidden=true;
   for(const id of ['encounter-a','encounter-b']){const select=$(id),old=select.value;select.replaceChildren(...h.population.map(a=>{const o=element('option','',a.name);o.value=a.id;return o;}));if(h.population.some(a=>a.id===old))select.value=old;}
   if($('encounter-a').value===$('encounter-b').value&&h.population.length>1)$('encounter-b').selectedIndex=1;
   const initial=experiment.history[0].result.ranking,surviving=new Set(h.nextPopulation.map(a=>a.id));
   $('survival').replaceChildren(...experiment.initial.map(a=>{const gone=experiment.eliminated.find(e=>e.id===a.id),goneVisible=gone&&gone.eliminationGeneration<=h.nextGeneration&&!surviving.has(a.id),tr=element('tr');[a.name,character(a.strategy).name,initial.findIndex(s=>s.id===a.id)+1,goneVisible?gone.eliminationGeneration:'هنوز در بازی',goneVisible?gone.eliminationGeneration:h.nextGeneration,h.nextPopulation.filter(c=>!c.human&&c.ancestor===a.id).length,experiment.champions&&index>=experiment.championshipAt?(experiment.champions.findIndex(c=>c.id===a.id)+1||'—'):'—'].forEach(v=>tr.append(element('td','',String(v))));return tr;}));
  }
  async function step(){if(working||animating||!experiment)return;if(index<experiment.history.length-1){index++;stage='score';render();return;}if(!canCompute){text('status','به آخرین نتیجهٔ منتشرشده رسیدی.');playing=false;return;}await request({action:'next'});}
- async function play(){playing=true;while(playing){await step();if(!playing)break;await new Promise(r=>setTimeout(r,1000/speed()));if(experiment?.history.at(-1)?.isFinal){playing=false;break;}}}
+ async function play(){
+  if(!experiment?.history.length)return;playing=true;
+  while(playing){
+   const h=experiment.history[index];
+   if(stage==='score'){animating=true;await animateTournament($('arena'),$('leaderboard'),h.result,speed(),m=>text('event',m),()=>playing);animating=false;if(!playing)break;if(h.isFinal){playing=false;render();break;}if(!h.removed.length){stage='score';await step();continue;}stage='eliminate';render();beep();await new Promise(r=>setTimeout(r,1000/speed()));}
+   if(!playing)break;
+   if(stage==='eliminate'){stage='clone';render();beep();await new Promise(r=>setTimeout(r,1000/speed()));}
+   if(!playing)break;
+   if(h.isFinal){playing=false;break;}
+   stage='score';await step();await new Promise(r=>setTimeout(r,400/speed()));
+  }
+ }
  $('next').onclick=step;$('previous').onclick=()=>{playing=false;index=Math.max(0,index-1);stage='score';render();};$('history').oninput=()=>{playing=false;index=Number($('history').value);stage='score';render();};$('play').onclick=()=>{if(!playing)play();};$('pause').onclick=()=>playing=false;
  $('jump').onclick=async()=>{playing=false;for(let i=0;i<5;i++){await step();if(experiment?.history.at(-1)?.isFinal)break;}};
  $('stage').onclick=async()=>{if(!experiment||working||animating)return;const h=experiment.history[index];if(stage==='score'){animating=true;await animateTournament($('arena'),$('leaderboard'),h.result,speed(),m=>text('event',m));animating=false;stage='eliminate';}else if(stage==='eliminate')stage='clone';else{stage='score';await step();}render();beep();};

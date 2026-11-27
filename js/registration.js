@@ -16,7 +16,7 @@ function apply(){const state=read();if(state?.receipt)waiting(state.receipt);els
 window.addEventListener('storage',e=>{if(e.key===storageKey)apply();});if(channel)channel.onmessage=apply;
 async function send(pending){if(busy)return;busy=true;$('submit').disabled=true;$('retry').hidden=true;text('status','در حال ثبت انتخاب...');
  try{const receipt=await reliable('register',pending,m=>text('status',m));write({receipt});waiting(receipt);}
- catch(e){if(e.code==='RESET'){localStorage.removeItem(storageKey);channel?.postMessage('changed');}text('status',e.message+(e.retryable?' ثبت انتخاب هنوز تأیید نشده؛ لطفاً دوباره تلاش کن.':''));$('retry').hidden=!e.retryable;}
+ catch(e){if(e.code==='RESET'||e.code==='VALIDATION'){localStorage.removeItem(storageKey);channel?.postMessage('changed');}text('status',e.message+(e.retryable?' ثبت انتخاب هنوز تأیید نشده؛ لطفاً دوباره تلاش کن.':''));$('retry').hidden=!e.retryable;}
  finally{busy=false;$('submit').disabled=false;}
 }
 $('choice-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;let state=read();if(state?.receipt){waiting(state.receipt);return;}
