@@ -4,8 +4,9 @@ import {STRATEGIES,character} from './engine/strategies.js';
 import {insights,ecology} from './engine/analytics.js';
 import {arena,leaderboard,podium,animateTournament} from './visualization/arena.js';
 import {charts} from './visualization/charts.js';
+import {playerLabel} from './engine/classroom-demo.js';
 import {saveCheckpoint} from './checkpoints.js';
-export const demoPopulation=(n=50,hawkCount=null)=>Array.from({length:n},(_,i)=>({id:`student-${i+1}`,name:['پسته','دارچین','نخودچی','فندق','زعفرون','بادوم','سنجد'][i%7]+' '+(i+1),strategy:hawkCount===null?STRATEGIES[i%7].id:i<hawkCount?'hawk':'dove'}));
+export const demoPopulation=(n=50,hawkCount=null)=>Array.from({length:n},(_,i)=>({id:`student-${i+1}`,name:playerLabel(i),strategy:hawkCount===null?STRATEGIES[i%7].id:i<hawkCount?'hawk':'dove'}));
 export function compact(exp,snapshotId){return {version:1,snapshotId,seed:exp.seed,config:exp.config,initial:exp.initial,steps:exp.history.length,champions:exp.champions,history:exp.history.map(h=>({index:h.index,generation:h.generation,counts:STRATEGIES.map(s=>h.result.strategyStats[s.id].count),humans:h.population.filter(a=>a.human).length,welfare:h.result.welfare,outcomes:h.result.outcomes,averages:STRATEGIES.map(s=>h.result.strategyStats[s.id].average)}))};}
 export function mountSimulation({key,onChange=()=>{},canCompute=true}){
  const worker=new Worker(new URL('./engine/worker.js',import.meta.url),{type:'module'});let experiment=null,index=0,stage='score',working=false,playing=false,animating=false,requestResolve=null;

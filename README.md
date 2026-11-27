@@ -12,6 +12,27 @@ present in an authenticated server-side check. Capacity tests passed, but this d
 is **not ready for a VPN-free classroom on that network**. A replacement hosting route
 needs testing from the classroom connection. See [validation](docs/VALIDATION.md).
 
+## Interactive two-part demo
+
+Open [/demo/](https://javazali.github.io/evolution-of-conflict/demo/). It runs entirely
+in the browser and never calls a registration API. The instructor/public demo buttons
+and their explicit demo URLs now open this focused experience.
+
+1. **Match without elimination:** default 30 rounds, adjustable from 1 to 30. Every pair
+   plays once per displayed round; the full ranking and strategy score chart update with
+   exact cumulative totals. All original players stay. Pause, single-round step, round
+   history and jump-to-final controls are available.
+2. **Evolution:** a separate state starts from the same initial society. Each generation
+   plays its rounds from zero, then the instructor explicitly removes the bottom k,
+   introduces one clone from each of the top k, and starts the next generation. Two
+   charts show strategy counts after replacement and scores within the current generation.
+
+Names are distinct spreadsheet-style labels A..Z, AA..; clones retain their root label
+with a unique family suffix, e.g. A·1. Parentage is available on hover and in the generation
+log. Originals and clones compete under identical rules. Every participant appears in
+the scrollable ranking; tied scores share a rank. The old welfare and matchup heatmap
+panels were removed, and the general projection now has two charts.
+
 ## Run a complete local demo
 
 Requires Node 20+; the static frontend has no runtime dependencies; the Neon backend has its own package.

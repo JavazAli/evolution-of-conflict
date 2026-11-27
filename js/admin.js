@@ -7,6 +7,7 @@ import {DEFAULT_CONFIG,createExperiment,next} from './engine/evolution.js';
 import {chicken,equilibrium,payoff} from './engine/payoff.js';
 import {lineChart} from './visualization/charts.js';
 import {character} from './engine/strategies.js';
+if(CONFIG.demo){location.replace(new URL('../demo/',location.href));}else{
 let session=new URLSearchParams(location.search).get('session')||CONFIG.defaultSession,auth=JSON.parse(sessionStorage.getItem('conflict.admin')||'null'),snapshot=null,polling=false,lobbyKnown=false;
 const authScope=CONFIG.demo?'demo':CONFIG.apiUrl;
 if(auth&&(auth.apiUrl!==authScope||(!CONFIG.demo&&auth.token==='demo-local'))){auth=null;sessionStorage.removeItem('conflict.admin');}
@@ -25,10 +26,11 @@ $('refresh-lobby').onclick=refresh;$('reopen').onclick=async()=>{try{await privi
 $('lock').onclick=async()=>{try{snapshot=await privileged('lock');localStorage.setItem(`conflict.snapshot.${session}`,snapshot.id);await sim.create(snapshot.participants,setConfig(),$('seed').value);text('status','ثبت‌نام بسته شد و فهرست شرکت‌کننده‌ها ثابت ماند.');await publish();await refresh();}catch(e){text('status',e.message);}};
 async function publish(){if(!sim.experiment)return;if(!snapshot&&!CONFIG.demo)throw Error('این آزمایش به snapshot معتبر این جلسه متصل نیست.');await privileged('publish',{result:compact(sim.experiment,snapshot?.id||'demo')});text('status','آخرین مرحله برای پردهٔ عمومی منتشر شد.');}
 $('publish').onclick=()=>publish().catch(e=>text('status',e.message));
-$('demo-start').onclick=async()=>{if(!CONFIG.demo){const u=new URL(location.href);u.searchParams.set('demo','1');u.searchParams.delete('session');location.assign(u);return;}else{auth={token:'demo-local',expiresAt:Date.now()+3600000,apiUrl:authScope};sessionStorage.setItem('conflict.admin',JSON.stringify(auth));entered();}await sim.create(demoPopulation(),setConfig(),$('seed').value);$('simulation').scrollIntoView({behavior:'smooth'});};
+$('demo-start').onclick=()=>location.assign(new URL('../demo/',location.href));
 for(const id of ['hh','hd','dh','dd'])$(id).oninput=setConfig;
 $('theory-run').onclick=async()=>{try{const N=Number($('theory-n').value),k=Number($('theory-k').value),p=Number($('theory-p').value)/100;if(!Number.isInteger(N)||N<10||N>100||p<0||p>1)throw Error('تنظیمات جامعهٔ آزمایشی نامعتبر است.');const payoffs={hh:Number($('theory-cost').value),hd:8,dh:0,dd:3},eq=equilibrium(payoffs,N);text('theory-formula',`πH = ${payoffs.hd} + (${payoffs.hh-payoffs.hd})p; πD = ${payoffs.dd} + (${payoffs.dh-payoffs.dd})p; p* = ${(eq.p*100).toFixed(2)}%; h* = ${eq.h.toFixed(2)}`);const xs=Array.from({length:21},(_,i)=>i/20);lineChart($('theory-curves'),[{name:'قلدر πH',color:'#b85c45',values:xs.map(p=>p*payoffs.hh+(1-p)*payoffs.hd)},{name:'صلح‌طلب πD',color:'#77875c',values:xs.map(p=>p*payoffs.dh+(1-p)*payoffs.dd)},{name:'نقطهٔ برابری',color:'#668b91',values:xs.map(p=>Math.abs(p-eq.p)<.03?p*payoffs.hh+(1-p)*payoffs.hd:null)}],{label:'منحنی پرداخت؛ محور افقی سهم قلدر از صفر تا یک'});const e=createExperiment(demoPopulation(N,Math.round(N*p)),{...DEFAULT_CONFIG,payoffs,eliminations:k,warmups:1,humanThreshold:0,maxGenerations:20},'theory');for(let i=0;i<16;i++)next(e);lineChart($('theory-trajectory'),[{name:'تعداد قلدرها',color:'#b85c45',values:e.history.map(h=>h.population.filter(a=>a.strategy==='hawk').length)},{name:'عبور نظری در جمعیت محدود',color:'#668b91',values:e.history.map(()=>eq.h)}],{label:'مسیر مشاهده‌شده در آزمایش دوشخصیتی'});}catch(e){text('status',e.message);}};
 if(CONFIG.demo)$('demo-banner').hidden=false;navigate();
 function navigate(){navigation();entered();setConfig();}
 setInterval(()=>refresh(),5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 try{const saved=await readCheckpoint(`admin:${session}`);if(saved){snapshot={id:localStorage.getItem(`conflict.snapshot.${session}`),participants:saved.initial};await sim.restore(saved);text('status','آزمایش ذخیره‌شده از همان مرحله بازیابی شد.');}}catch(e){text('status','بازیابی محلی در دسترس نیست؛ فایل JSON را وارد کن.');}
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#f4e7d3"><title>تکامل تعارض — اول بازی، بعد تکامل</title>
+ <link rel="stylesheet" href="../css/theme.css"><link rel="stylesheet" href="../css/game.css"><link rel="stylesheet" href="../css/demo.css">
+</head>
+<body class="demo-game">
+<main class="demo-shell">
+ <header class="demo-header"><div><a class="eyebrow" href="../">آزمایشگاه کوچکِ رفتارهای بزرگ</a><h1>تکامل تعارض</h1><p>اول با هم بازی می‌کنیم. بعد می‌بینیم چه کسی می‌ماند.</p></div><span class="demo-stamp">دموی تعاملی<br>بدون ثبت‌نام</span></header>
+ <nav class="mode-tabs" aria-label="دو بخش آزمایش">
+  <button id="match-tab" role="tab" aria-selected="true" aria-controls="experiment-view"><b>۱</b><span>مسابقهٔ بدون حذف<small>همه تا آخر در بازی می‌مانند</small></span></button>
+  <button id="evolution-tab" role="tab" aria-selected="false" aria-controls="experiment-view"><b>۲</b><span>تکامل جامعه<small>حذف کم‌امتیازها، ورود جایگزین‌ها</small></span></button>
+ </nav>
+ <details class="society-builder" id="builder"><summary><span>جامعه را خودت بساز</span><small id="setup-summary">۵۰ بازیکن · ۳۰ دور</small></summary>
+  <form id="builder-form"><div id="strategy-counts" class="strategy-counts"></div><div class="builder-bottom"><label>دور در هر مسابقه<input id="demo-rounds" type="number" min="1" max="30" step="1" value="30" required></label><label>جایگزینی در هر نسل<input id="demo-replacements" type="number" min="1" max="25" value="5" required></label><label>بذر بازی<input id="demo-seed" value="classroom-1405" maxlength="80" required></label><button class="primary" type="submit">جامعهٔ تازه بساز ↺</button></div><p class="builder-note">هر جفت در هر دور یک‌بار بازی می‌کند. سقف مسابقه ۳۰ دور است.</p></form>
+ </details>
+ <p id="demo-status" class="status" role="status" aria-live="polite"></p>
+ <section id="experiment-view" role="tabpanel" aria-labelledby="match-tab">
+  <div class="chapter-heading"><div><span id="chapter-kicker" class="eyebrow">بخش اول · بدون حذف و جایگزینی</span><h2 id="chapter-title">همه با هم، تا دور آخر</h2><p id="chapter-description">امتیازها در هر دور جمع می‌شوند؛ هیچ‌کس از جامعه بیرون نمی‌رود.</p></div><div class="round-counter"><strong id="round-number">۰</strong><span id="round-denominator">از ۳۰ دور</span></div></div>
+  <div id="evolution-rule" class="evolution-rule" hidden><span>① همه ۳۰ دور بازی می‌کنند</span><i>←</i><span id="removal-rule">② پنج کم‌امتیاز خارج می‌شوند</span><i>←</i><span id="clone-rule">③ پنج برتر یک جایگزین می‌سازند</span></div>
+  <div class="demo-facts"><span id="demo-population">۵۰ عضو</span><span id="demo-originals">۵۰ بازیکن اصلی</span><span id="demo-copies">۰ جایگزین</span><span id="demo-interactions">۰ برخورد برای هر نفر</span></div>
+  <div class="demo-layout">
+   <section class="arena-panel"><div class="arena-heading"><b id="arena-title">جامعهٔ ما · هیچ‌کس حذف نمی‌شود</b><span id="generation-label">مسابقهٔ اول</span></div><div id="demo-arena" class="arena"></div><div id="demo-event" class="event-message" aria-live="polite">پخش را بزن یا دورها را یکی‌یکی جلو ببر.</div></section>
+   <aside class="demo-ranking"><div class="ranking-heading"><h3 id="ranking-title">رتبه‌بندی کامل</h3><span id="ranking-count">هر ۵۰ نفر</span></div><p id="ranking-caption">امتیاز کل تا این دور</p><div class="rank-table-scroll"><table class="demo-rank-table"><thead><tr><th>رتبه</th><th>بازیکن</th><th>امتیاز کل</th></tr></thead><tbody id="demo-ranking"></tbody></table></div><small class="tie-note">امتیاز مساوی = رتبهٔ مشترک</small></aside>
+  </div>
+  <div class="round-controls"><button id="demo-play" class="primary">▶ پخش دورها</button><button id="demo-pause" disabled>Ⅱ مکث</button><button id="demo-next">یک دور جلو ←</button><button id="demo-last">نتیجهٔ دور آخر</button><label>سرعت<select id="demo-speed"><option value=".5">آهسته</option><option value="1" selected>معمولی</option><option value="2">سریع</option><option value="4">خیلی سریع</option></select></label><button id="demo-reset" class="subtle">از اول این بخش ↺</button></div>
+  <div class="round-timeline"><label for="demo-timeline">مرور دورها</label><input id="demo-timeline" type="range" min="0" max="30" value="0"><output id="timeline-caption" for="demo-timeline">دور ۰</output></div>
+  <div class="next-chapter"><p id="next-explanation">در این بخش فقط امتیاز جمع می‌کنیم؛ جمعیت ثابت می‌ماند.</p><button id="demo-action" class="primary" hidden>برو به بخش تکامل ←</button></div>
+  <section id="round-sample" class="sample-card" aria-label="نمونهٔ برخورد واقعی این دور"><div><span class="eyebrow">یک برخورد واقعی از این دور</span><p id="sample-caption">با شروع دور اول، یک جفت را از نزدیک می‌بینی.</p></div><div id="sample-pair" class="sample-pair"></div></section>
+  <div class="demo-chart-grid"><section class="chart-card" id="population-chart-card" hidden><h3>جمعیت شخصیت‌ها بعد از جایگزینی</h3><div id="demo-population-chart"></div></section><section class="chart-card"><h3 id="score-chart-title">روند میانگین امتیاز کل شخصیت‌ها</h3><p id="score-chart-caption">هر نقطه یک دور است؛ امتیازها از صفر جمع می‌شوند.</p><div id="demo-score-chart"></div></section></div>
+  <section id="demo-outcome" class="demo-outcome" hidden><span class="eyebrow">مسابقهٔ اول تمام شد</span><h3>همه ماندند؛ امتیازها متفاوت شد.</h3><p id="outcome-description"></p></section>
+  <details id="generation-log" class="generation-log" hidden><summary>در نسل‌های قبل چه اتفاقی افتاد؟</summary><div id="generation-records"></div></details>
+ </section>
+ <footer>اسم‌ها شناسه‌اند: A تا Z، بعد AA و AB. <bdi>A·1</bdi> یعنی اولین جایگزین از تبار A. <span>این دمو فقط در مرورگر اجرا می‌شود.</span></footer>
+</main>
+<script type="module" src="../js/demo.js"></script>
+</body></html>

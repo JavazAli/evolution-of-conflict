@@ -14,7 +14,7 @@ export function advance(exp){
  if(isFinal){exp.champions=result.ranking.filter(a=>a.human).slice(0,5);exp.championshipAt=index;}
  const evolve=index>=exp.config.warmups-1&&!isFinal,k=exp.config.eliminations;
  const removed=evolve?result.ranking.slice(-k):[],parents=evolve?result.ranking.slice(0,k):[];
- const clones=parents.map((a,i)=>({id:`npc-${index}-${i}`,name:`نسخهٔ ${a.name}`,strategy:a.strategy,human:false,parent:a.id,ancestor:a.ancestor,born:generation+1}));
+ const clones=parents.map((a,i)=>({id:`npc-${index}-${i}`,name:`${exp.initial.find(p=>p.id===a.ancestor)?.name??a.name}·${index*k+i+1}`,strategy:a.strategy,human:false,parent:a.id,ancestor:a.ancestor,born:generation+1}));
  const removedIds=new Set(removed.map(a=>a.id));
  const nextPopulation=[...population.filter(a=>!removedIds.has(a.id)),...clones];
  for(const a of removed.filter(a=>a.human))exp.eliminated.push({...a,eliminationGeneration:generation+1});
