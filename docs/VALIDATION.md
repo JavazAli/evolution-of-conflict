@@ -1,14 +1,63 @@
 # Validation evidence
 
-Date: 2026-11-27.
+Date: 2026-11-28 (Asia/Tehran).
 
-- Actual engine/backend-code/identity/QR unit run: **24 passed, 0 failed** in Node 24.22.3, before final packaging. See repository CI for the final source revision.
-- The backend tests execute Code.gs itself with a fake spreadsheet, PropertiesService, LockService, cache and cryptographic utilities. This verifies application invariants, not real Google concurrency or quota behavior.
-- Canonical H/D complete round-robin population trace verified: 10 → 15 → 20 → 25 → 30 → 25 → 30 → 25.
-- Browser E2E implementation covers mobile registration, cross-tab receipt recovery, instructor demo, elimination/cloning/history and public charts. All three browser journeys passed in GitHub Actions run 46059882280 (source before the final backend hardening). No local browser execution is claimed.
-- Real deployed browser-to-Apps-Script integration: **pending Google authorization and web-app deployment**.
-- Real endpoint 50/60s, 100/30s, burst and lock-race load tests: **pending**. No measured success rate or latency is claimed.
-- Designed capacity: 50 normal classroom participants, maximum 100 active registrations per session. This is not a measured capacity guarantee.
-- Visual review completed on the published student page and live 50-agent projection. Pages deployment confirmed at https://javazali.github.io/evolution-of-conflict/.
+Production backend: Neon Function classroom, project chicken game, branch production.
+GitHub Pages keeps the existing game and classroom session URL. Private identity stays
+in PostgreSQL; no database password or deployment key enters the frontend.
 
-A fourth E2E journey exercises continuous playback and pause. Its final execution is checked in the CI run for the playback revision.
+## Measured Neon endpoint
+
+The [raw report](validation/neon-load-tests-20261128.json) preserves all four real HTTP
+profiles against the deployed endpoint. Each creates a synthetic testOnly session;
+none adds a participant to the main classroom.
+
+| Profile | Confirmed | Records | Duplicates / lost | Median | p95 | Max | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 50 arrivals / 60 s | 50 / 50 | 50 | 0 / 0 | 38.6 ms | 124.2 ms | 3.42 s | Passed |
+| 100 arrivals / 30 s | 100 / 100 | 100 | 0 / 0 | 37.7 ms | 75.5 ms | 189.3 ms | Passed |
+| 100-person burst, 0–5 s jitter | 100 / 100 | 100 | 0 / 0 | 48.0 ms | 4.65 s | 5.07 s | Passed |
+| Close during 100 arrivals / 3 s | 43 accepted, 57 closed | 43 | 0 / 0 | 32.9 ms | 73.6 ms | 81.3 ms | Passed |
+
+All profiles had zero automatic retries, HTTP errors, network errors and unresolved
+registrations. Cross-browser reuse of someone else's request key was rejected. Replay
+after discarding a successful response retained the receipt. Same-browser requests with
+different keys retained the original participant. In the close race, the immutable
+snapshot contained exactly the 43 committed registrations; 57 later arrivals were
+correctly rejected with LOCKED.
+
+These measurements are from the execution environment to the real endpoint, excluding
+initial scheduling/jitter. They do not measure phone or Iranian network latency, and
+are not a guarantee under every network or provider condition. The burst includes cold
+connection cost and is slower than the paced profile. The population cap of 100 is
+also enforced in PostgreSQL, independently of these throughput measurements.
+
+## Automated checks
+
+- 28 root unit tests passed in Node 24.22.3: seeded strategies, evolution, analysis,
+  identity normalization, QR, durable 90-second recovery and archived Sheets behavior.
+- Nine Neon integration tests passed against the actual SQL schema in PGlite: signed
+  instructor authorization, privacy, Persian digits, receipt replay, uniqueness,
+  teacher reset, capacity, immutable snapshot, publish binding, CORS and body limits.
+  PGlite serializes local calls; the HTTP profiles above supply concurrency evidence.
+- Function source bundled for Node 24. Neon Console reports Completed; its public
+  service and actual database session endpoints respond successfully.
+- Four browser E2E journeys passed in previous CI run 46066908590: mobile registration,
+  refresh / second tab, instructor stages, projection and continuous playback. These
+  use explicit demo mode; fresh migration CI and deployed browser checks are pending.
+
+## Archived Sheets failure
+
+The [original raw report](validation/deployed-load-tests-20261128.json) is retained.
+
+| Profile | Confirmed paths | Authoritative records | Duplicates | Median | p95 | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Sheets v1, 50 / 60 s | 50 / 50 | 50 | 0 | 4.63 s | 56.68 s | Eventual registration |
+| Sheets v1, 100 / 30 s | 92 / 100 | 94 | 0 | 47.57 s | 121.69 s | Failed target |
+| Sheets v2, 100 / 30 s | 78 / 100 | 79 | 0 | 31.19 s | 85.35 s | Failed target |
+
+The old harness sometimes marked an initial confirmation unresolved when an extra
+replay failed. This explains the extra authoritative rows. Optimized Sheets still had
+22 unresolved paths and one replay failure, despite 200 ms locks and a durable
+90-second budget. It was stopped and superseded by Neon, not described as ready.
+The old Sheet remains private and archived; no synthetic baseline rows were migrated.
