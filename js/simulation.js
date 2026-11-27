@@ -10,12 +10,12 @@ export function compact(exp,snapshotId){return {version:1,snapshotId,seed:exp.se
 export function mountSimulation({key,onChange=()=>{},canCompute=true}){
  const worker=new Worker(new URL('./engine/worker.js',import.meta.url),{type:'module'});let experiment=null,index=0,stage='score',working=false,playing=false,animating=false,requestResolve=null;
  const speed=()=>Number($('speed').value);
- worker.onmessage=async({data})=>{working=false;if(!data.ok){text('status',data.message);requestResolve?.(null);requestResolve=null;return;}experiment=data.experiment;index=Math.max(0,experiment.history.length-1);stage='score';$('simulation').hidden=false;render();try{await saveCheckpoint(key,experiment);}catch(e){text('status','ذخیرهٔ محلی انجام نشد؛ فایل JSON بگیر.');}onChange(experiment);requestResolve?.(experiment);requestResolve=null;};
+ worker.onmessage=async({data})=>{if(!data.ok){working=false;text('status',data.message);requestResolve?.(null);requestResolve=null;return;}experiment=data.experiment;index=Math.max(0,experiment.history.length-1);stage='score';$('simulation').hidden=false;render();try{await saveCheckpoint(typeof key==='function'?key():key,experiment);}catch(e){text('status','ذخیرهٔ محلی انجام نشد؛ فایل JSON بگیر.');}onChange(experiment);working=false;requestResolve?.(experiment);requestResolve=null;};
  const request=data=>new Promise(resolve=>{if(working){resolve(null);return;}working=true;requestResolve=resolve;worker.postMessage(data);});
  function render(){if(!experiment)return;const h=experiment.history[index];if(!h)return;
   const pop=stage==='clone'?h.nextPopulation:h.population;
   arena($('arena'),pop,h.result,stage,h.removed,h.clones);leaderboard($('leaderboard'),h.result.ranking);
-  text('generation',`نسل ${h.generation}`);text('phase',h.isFinal?'فینال انسانی':h.index<experiment.config.warmups?'گرم‌کردن':stage==='score'?'امتیازگیری':stage==='eliminate'?'خداحافظیِ باشکوه':'نسل جدید');
+  text('generation',`نسل ${h.generation}`);text('phase',h.isFinal?'فینال انسانی':stage==='eliminate'?'خداحافظیِ باشکوه':stage==='clone'?'نسل جدید':h.index<experiment.config.warmups?'گرم‌کردن':'امتیازگیری');
   text('population-count',`${pop.length} عضو`);text('human-count',`${pop.filter(a=>a.human).length} دانشجو · ${pop.filter(a=>!a.human).length} NPC`);text('seed-label',`SEED / ${experiment.seed}`);
   text('event',stage==='eliminate'?`${h.removed.length} عضو چمدون‌هاشون رو بستن…`:stage==='clone'?`${h.clones.length} نسخهٔ تازه وارد جامعه شدن!`:'امتیازها واقعی‌اند؛ آینده هنوز معلوم نیست.');
   $('history').max=String(experiment.history.length-1);$('history').value=String(index);text('history-label',`تورنمنت ${index+1}`);
